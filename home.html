@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CBZ - Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #fff5f7;
+      margin: 0;
+      color: #b5002a;
+    }
+
+    header {
+      background: #b5002a;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header img {
+      height: 50px;
+      margin-right: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+
+    button.logout {
+      background: white;
+      color: #b5002a;
+      border: none;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button.logout:hover {
+      background: #f2f2f2;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 12px 24px rgba(181, 0, 42, 0.15);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.6s forwards ease-out;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h2 {
+      color: #b5002a;
+      margin-top: 0;
+      font-weight: 700;
+    }
+
+    .alert {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+
+    td.amount-positive {
+      color: green;
+    }
+
+    td.amount-negative {
+      color: red;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="display: flex; align-items: center;">
+      <img src="logo.png" alt="CBZ Logo" />
+      <h1>CBZ Dashboard</h1>
+    </div>
+    <button class="logout" onclick="logout()">Log Out</button>
+  </header>
+
+  <div class="container" role="main" aria-label="User Dashboard">
+    <h2>Welcome, <span id="userName">Loading...</span></h2>
+    <div class="alert" role="alert">Please check back later after verification.</div>
+
+    <h3>Recent Transactions</h3>
+    <table aria-describedby="transactionsDescription">
+      <caption id="transactionsDescription" class="sr-only">User recent transactions</caption>
+      <thead>
+        <tr><th>Date</th><th>Description</th><th>Amount (USD)</th></tr>
+      </thead>
+      <tbody id="transactionsTableBody">
+        <tr><td colspan="3">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const supabaseUrl = 'https://hpiaexbifgxutgkxuxdl.supabase.co';
+    const supabaseKey = 'YOUR_SUPABASE_KEY'; // use secure env in production
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const userNameSpan = document.getElementById('userName');
+    const transactionsTableBody = document.getElementById('transactionsTableBody');
+
+    async function loadDashboard() {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        alert('You are not logged in.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      userNameSpan.textContent = user.user_metadata.fullName || 'User';
+
+      const { data: transactions, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('date', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        alert('Failed to load transactions: ' + error.message);
+        transactionsTableBody.innerHTML = '<tr><td colspan="3">Failed to load transactions.</td></tr>';
+        return;
+      }
+
+      if (!transactions || transactions.length === 0) {
+        transactionsTableBody.innerHTML = '<tr><td colspan="3">No transactions found.</td></tr>';
+      } else {
+        transactionsTableBody.innerHTML = transactions.map(t => `
+          <tr>
+            <td>${new Date(t.date).toLocaleDateString()}</td>
+            <td>${t.description || '-'}</td>
+            <td class="${t.amount >= 0 ? 'amount-positive' : 'amount-negative'}">${t.amount.toFixed(2)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function logout() {
+      supabase.auth.signOut().then(() => {
+        localStorage.removeItem('user_fullName');
+        window.location.href = 'login.html';
+      });
+    }
+
+    loadDashboard();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CBZ - Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #fff5f7;
+      margin: 0;
+      color: #b5002a;
+    }
+    header {
+      background: #b5002a;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+    }
+    header img {
+      height: 50px;
+      margin-right: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+    .main-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 80px);
+      padding: 2rem;
+    }
+    .container {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 12px 24px rgba(181,0,42,0.2);
+    }
+    h2 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 1.2rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1.8px solid #d3d3d3;
+      margin-top: 0.4rem;
+      transition: border-color 0.3s ease;
+    }
+    input:focus {
+      border-color: #b5002a;
+      outline: none;
+    }
+    button {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 0.9rem 0;
+      background: #b5002a;
+      border: none;
+      color: white;
+      font-weight: 700;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #87001f;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: #444;
+    }
+    .footer a {
+      color: #b5002a;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #b5002a;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="display: flex; align-items: center;">
+      <img src="logo.png" alt="CBZ Logo" />
+      <h1>CBZ Banking Portal</h1>
+    </div>
+  </header>
+
+  <div class="main-wrapper">
+    <div class="container" role="main" aria-label="Login Form">
+      <h2>Log In</h2>
+      <form id="login-form" novalidate>
+        <label for="email">Email Address</label>
+        <input id="email" type="email" required autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password" />
+
+        <button type="submit" id="loginBtn">Log In</button>
+      </form>
+      <div class="footer">
+        Don't have an account? <a href="signup.html">Sign up here</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const supabase = createClient(
+      'https://hpiaexbifgxutgkxuxdl.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwaWFleGJpZmd4dXRna3h1eGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQyNTQ4NzQsImV4cCI6MjA2OTgzMDg3NH0.xxhdHpD5u0T7DzqNTnz9MkvSkY4P-2viohikqx59VzA'
+    );
+
+    const form = document.getElementById('login-form');
+    const loginBtn = document.getElementById('loginBtn');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const email = form.email.value.trim();
+      const password = form.password.value;
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Logging in...';
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      loginBtn.appendChild(spinner);
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Log In';
+
+      if (error) {
+        alert('Login error: ' + error.message);
+      } else {
+        alert('Login successful!');
+        window.location.href = 'bank.html';  // Navigate to home on success
+      }
+    });
+  </script>
+
+</body>
+</html>

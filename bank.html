@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CBZ - Add Bank Card Details</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #fff5f7;
+    margin: 0;
+    color: #b5002a;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: #b5002a;
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+  }
+  header img {
+    height: 50px;
+    margin-right: 1rem;
+  }
+  header h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+  .container {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 12px;
+    width: 360px;
+    box-shadow: 0 12px 24px rgba(181,0,42,0.2);
+    animation: fadeInUp 0.6s forwards ease-out;
+    margin: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  h2 {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+  label {
+    font-weight: 600;
+    display: block;
+    margin-top: 1.2rem;
+  }
+  input, select {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1.8px solid #d3d3d3;
+    margin-top: 0.4rem;
+    transition: border-color 0.3s ease;
+  }
+  input:focus, select:focus {
+    border-color: #b5002a;
+    outline: none;
+  }
+  button {
+    margin-top: 2rem;
+    width: 100%;
+    padding: 0.9rem 0;
+    background: #b5002a;
+    border: none;
+    color: white;
+    font-weight: 700;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #87001f;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #444;
+  }
+  .spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #b5002a;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg);}
+    100% { transform: rotate(360deg);}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="CBZ Logo" />
+  <h1>CBZ Banking Portal</h1>
+</header>
+
+<div class="container" role="main" aria-label="Add Bank Card Details Form">
+  <h2>Add Bank Card Details</h2>
+  <form id="bank-form" novalidate>
+    <label for="cardNumber">Card Number</label>
+    <input id="cardNumber" type="text" maxlength="19" placeholder="1234 5678 9012 3456" required autocomplete="cc-number" inputmode="numeric" pattern="[0-9\s]{13,19}" />
+    
+    <label for="cvv">CVV</label>
+    <input id="cvv" type="password" maxlength="4" placeholder="123" required autocomplete="cc-csc" inputmode="numeric" pattern="\d{3,4}" />
+    
+    <label for="expiryMonth">Expiry Month</label>
+    <select id="expiryMonth" required>
+      <option value="" disabled selected>Select Month</option>
+      <option value="1">January</option>
+      <option value="2">February</option>
+      <option value="3"> March</option>
+      <option value="4"> April</option>
+      <option value="5"> May</option>
+      <option value="6"> June</option>
+      <option value="7"> July</option>
+      <option value="8"> August</option>
+      <option value="9">September</option>
+      <option value="10"> October</option>
+      <option value="11">November</option>
+      <option value="12">December</option>
+    </select>
+    
+    <label for="expiryYear">Expiry Year</label>
+    <select id="expiryYear" required>
+      <option value="" disabled selected>Select Year</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
+      <option value="2027">2027</option>
+      <option value="2028">2028</option>
+      <option value="2029">2029</option>
+      <option value="2030">2030</option>
+      <option value="2031">2031</option>
+      <option value="2032">2032</option>
+      <option value="2033">2033</option>
+      <option value="2034">2034</option>
+    </select>
+
+    <button type="submit" id="saveBtn" aria-live="polite" aria-busy="false">Save Details</button>
+  </form>
+  <div class="footer">
+    Your card details are encrypted and stored securely.
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const supabase = createClient(
+    'https://hpiaexbifgxutgkxuxdl.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwaWFleGJpZmd4dXRna3h1eGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQyNTQ4NzQsImV4cCI6MjA2OTgzMDg3NH0.xxhdHpD5u0T7DzqNTnz9MkvSkY4P-2viohikqx59VzA'
+  );
+
+  const form = document.getElementById('bank-form');
+  const saveBtn = document.getElementById('saveBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const cardNumber = document.getElementById('cardNumber').value.trim();
+    const cvv = document.getElementById('cvv').value.trim();
+    const expiryMonth = document.getElementById('expiryMonth').value;
+    const expiryYear = document.getElementById('expiryYear').value;
+
+    if (!cardNumber || !cvv || !expiryMonth || !expiryYear) {
+      alert("Please fill in all fields correctly.");
+      return;
+    }
+
+    saveBtn.innerHTML = 'Saving <span class="spinner"></span>';
+    saveBtn.setAttribute('aria-busy', 'true');
+    saveBtn.disabled = true;
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      alert("User not authenticated. Please log in.");
+      saveBtn.textContent = 'Save Details';
+      saveBtn.removeAttribute('aria-busy');
+      saveBtn.disabled = false;
+      return;
+    }
+
+    const { error } = await supabase
+      .from('cards')
+      .insert([{
+        user_id: user.id,
+        card_number: cardNumber,
+        cvv: cvv,
+        expiry_month: expiryMonth,
+        expiry_year: expiryYear
+      }]);
+
+    if (error) {
+      alert("Failed to save: " + error.message);
+    } else {
+      alert("Card saved successfully!");
+      form.reset();
+      window.location.href = 'home.html';
+    }
+
+    saveBtn.textContent = 'Save Details';
+    saveBtn.removeAttribute('aria-busy');
+    saveBtn.disabled = false;
+  });
+</script>
+
+</body>
+</html>
